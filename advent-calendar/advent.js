@@ -168,19 +168,21 @@ function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSy
     }
 
     const ds = dayState(day);
+    if (minimalFinalGift && day === LAST_DAY && ds.solved) {
+      sub.textContent = "";
+      app.innerHTML = `<div class="final-gift">${giftCard(day, true)}</div>`;
+      if (focus) app.querySelector("h2").focus();
+      return;
+    }
+
     const question = questions[ds.q];
     const missed = allowCatchUp && (day === today || ds.solved) ? firstMissedDay() : 0;
     const catchUp = missed ? `<button type="button" class="btn" id="catch-up">Пройти пропущенные дни</button>` : "";
     const back = day < today ? `<button type="button" class="btn" id="back-to-today">Вернуться к ${today} декабря</button>` : "";
     const dayOf = text.dayOf.replace("{d}", day);
     sub.textContent = preview ? `Тест-режим · ${dayOf}` : dayOf;
-    const isFinalDay = day === LAST_DAY;
-    const showMinimalFinal = minimalFinalGift && isFinalDay && ds.solved;
-    const card = ds.solved ? giftCard(day, showMinimalFinal) : questionCard(day, question);
-    const screen = showMinimalFinal
-      ? `<div class="final-gift">${card}</div>`
-      : card + (isFinalDay ? finalBlock() : "");
-    app.innerHTML = screen +
+    app.innerHTML = (ds.solved ? giftCard(day) : questionCard(day, question)) +
+      (day === LAST_DAY && finalGreeting ? finalBlock() : "") +
       (catchUp || back ? `<nav class="advent-nav" aria-label="Дни календаря">${catchUp}${back}</nav>` : "") +
       foundList();
 
