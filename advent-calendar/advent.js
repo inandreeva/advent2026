@@ -1,7 +1,11 @@
 function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSymbols, burstSymbols, text }) {
+  const params = new URLSearchParams(location.search);
+  const hashTest = /^#test(?:-(\d+))?$/.exec(location.hash);
+  const local = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  const preview = params.get("test") === "1" || (local && (params.has("test") || hashTest !== null));
   const isPhone = navigator.userAgentData?.mobile ||
     /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent);
-  if (!isPhone) {
+  if (!preview && !isPhone) {
     document.getElementById("phone-notice").hidden = false;
     return;
   }
@@ -9,11 +13,8 @@ function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSy
   const LAST_DAY = 24;
   const START = Date.UTC(2026, 11, 1);
   const LETTERS = "ABCDEF";
-  const params = new URLSearchParams(location.search);
-  const hashTest = /^#test(?:-(\d+))?$/.exec(location.hash);
-  const local = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-  const preview = local && (params.has("test") || hashTest !== null);
-  const requestedDay = Number(params.get("day") || hashTest?.[1]);
+  const dayParam = params.get("day") || (local ? hashTest?.[1] : undefined);
+  const requestedDay = Number(dayParam);
   const previewDay = preview && Number.isInteger(requestedDay) && requestedDay >= 1 && requestedDay <= LAST_DAY
     ? requestedDay : 0;
   const key = "advent2026_" + kid + (preview ? "_preview" : "");
@@ -109,10 +110,14 @@ function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSy
     return 0;
   }
 
+  function giftPlace(day) {
+    return preview && !local ? "Тестовая подсказка. Настоящее место подарка скрыто." : places[day - 1];
+  }
+
   function foundList() {
     const items = [];
     for (let day = 1; day <= today; day++) {
-      if (state.days[day]?.solved) items.push(`<li><b>${day}.12</b> — ${esc(places[day - 1])}</li>`);
+      if (state.days[day]?.solved) items.push(`<li><b>${day}.12</b> — ${esc(giftPlace(day))}</li>`);
     }
     return items.length
       ? `<details class="found"><summary>${text.found} (${items.length}) ▾</summary><ol>${items.join("")}</ol></details>`
@@ -139,7 +144,7 @@ function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSy
       <div class="big" aria-hidden="true">${text.giftEmoji}</div>
       <p class="small">${text.right}</p>
       <h2 tabindex="-1">${text.giftTitle}</h2>
-      <div class="place">${esc(places[day - 1])}</div>
+      <div class="place">${esc(giftPlace(day))}</div>
       ${day === today && day < LAST_DAY ? `<p class="small">${text.tomorrow}</p>` : ""}
     </div>`;
   }
@@ -157,7 +162,8 @@ function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSy
     const missed = day === today || ds.solved ? firstMissedDay() : 0;
     const catchUp = missed ? `<button type="button" class="btn" id="catch-up">Пройти пропущенные дни</button>` : "";
     const back = day < today ? `<button type="button" class="btn" id="back-to-today">Вернуться к ${today} декабря</button>` : "";
-    sub.textContent = text.dayOf.replace("{d}", day);
+    const dayOf = text.dayOf.replace("{d}", day);
+    sub.textContent = preview ? `Тест-режим · ${dayOf}` : dayOf;
     app.innerHTML = (ds.solved ? giftCard(day) : questionCard(day, question)) +
       (day === LAST_DAY ? finalBlock() : "") +
       (catchUp || back ? `<nav class="advent-nav" aria-label="Дни календаря">${catchUp}${back}</nav>` : "") +
@@ -243,7 +249,8 @@ function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSy
     let options = `<option value="">сегодня</option>`;
     for (let day = 1; day <= LAST_DAY; day++) options += `<option${day === previewDay ? " selected" : ""}>${day}</option>`;
     const bar = document.getElementById("test");
-    bar.innerHTML = `<div class="testbar"><label for="tday">Тест-режим · день:</label><select id="tday">${options}</select><button type="button" id="treset">Сбросить тестовый прогресс</button></div>`;
+    const invalidDay = dayParam && !previewDay ? `<p role="status">Выберите день от 1 до ${LAST_DAY}.</p>` : "";
+    bar.innerHTML = `<div class="testbar">${invalidDay}<label for="tday">Тест-режим · день:</label><select id="tday">${options}</select><button type="button" id="treset">Сбросить тестовый прогресс</button></div>`;
     bar.querySelector("#tday").addEventListener("change", event => {
       const url = new URL(location.href);
       if (hashTest) url.hash = "";
