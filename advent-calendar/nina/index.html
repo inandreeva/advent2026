@@ -76,7 +76,7 @@ const FINAL_GREETING = `Нина, с Рождеством! 🎄✨
 html,body{min-height:100%}
 body{font-family:Lora,Georgia,serif;color:var(--ink);background:var(--rose);overflow-x:hidden;min-height:100vh;min-height:100dvh}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:url("../img/Nina_bkg.jpg") center/cover no-repeat}
-body:has(#app > .final-gift)::before{background-image:url("../img/Nina_bkg_final.jpg");background-position:center top}
+body:has(#app > .final-gift)::before{background-image:url("../img/Nina_bkg_final.jpg");background-position:center 30%}
 #sky,.burst{display:none}
 .wrap{position:relative;z-index:2;max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 40px)}
 #calendar{padding-top:calc(env(safe-area-inset-top) + clamp(22px,10vh,80px))}
