@@ -1,4 +1,4 @@
-function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSymbols, burstSymbols, text }) {
+function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSymbols, burstSymbols, text, allowCatchUp = true, minimalFinalGift = false }) {
   const params = new URLSearchParams(location.search);
   const hashTest = /^#test(?:-(\d+))?$/.exec(location.hash);
   const local = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
@@ -76,11 +76,19 @@ function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSy
   }
 
   function nextQuestion() {
-    return order[state.ptr++ % order.length];
+    // Пустые ячейки сохраняют старые индексы вопросов и позиции в порядке выдачи.
+    for (let i = 0; i < order.length; i++) {
+      const cursor = state.ptr % order.length;
+      const q = order[cursor];
+      state.ptr = cursor + 1;
+      if (questions[q]) return q;
+    }
+    throw new Error("В банке нет доступных вопросов.");
   }
 
   function dayState(day) {
-    if (!state.days[day]) {
+    const savedDay = state.days[day];
+    if (!savedDay || (!savedDay.solved && !questions[savedDay.q])) {
       state.days[day] = { q: nextQuestion(), solved: false };
       save();
     }
@@ -115,6 +123,7 @@ function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSy
   }
 
   function foundList() {
+    if (!text.found) return "";
     const items = [];
     for (let day = 1; day <= today; day++) {
       if (state.days[day]?.solved) items.push(`<li><b>${day}.12</b> — ${esc(giftPlace(day))}</li>`);
@@ -126,7 +135,8 @@ function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSy
 
   function finalBlock() {
     const art = finalImage ? `<img src="${esc(finalImage)}" alt="">` : `<div class="art" aria-hidden="true">${text.finalArt}</div>`;
-    return `<div class="card final">${art}<h2>${text.finalTitle}</h2><p>${esc(finalGreeting)}</p></div>`;
+    const title = text.finalTitle ? `<h2>${esc(text.finalTitle)}</h2>` : "";
+    return `<div class="card final">${art}${title}<p>${esc(finalGreeting)}</p></div>`;
   }
 
   function questionCard(day, question) {
@@ -139,10 +149,10 @@ function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSy
     </div>`;
   }
 
-  function giftCard(day) {
+  function giftCard(day, minimal = false) {
     return `<div class="card gift">
-      <div class="big" aria-hidden="true">${text.giftEmoji}</div>
-      <p class="small">${text.right}</p>
+      ${minimal ? "" : `<div class="big" aria-hidden="true">${text.giftEmoji}</div>
+      <p class="small">${text.right}</p>`}
       <h2 tabindex="-1">${text.giftTitle}</h2>
       <div class="place">${esc(giftPlace(day))}</div>
       ${day === today && day < LAST_DAY ? `<p class="small">${text.tomorrow}</p>` : ""}
@@ -159,13 +169,18 @@ function startAdvent({ kid, questions, places, finalImage, finalGreeting, snowSy
 
     const ds = dayState(day);
     const question = questions[ds.q];
-    const missed = day === today || ds.solved ? firstMissedDay() : 0;
+    const missed = allowCatchUp && (day === today || ds.solved) ? firstMissedDay() : 0;
     const catchUp = missed ? `<button type="button" class="btn" id="catch-up">Пройти пропущенные дни</button>` : "";
     const back = day < today ? `<button type="button" class="btn" id="back-to-today">Вернуться к ${today} декабря</button>` : "";
     const dayOf = text.dayOf.replace("{d}", day);
     sub.textContent = preview ? `Тест-режим · ${dayOf}` : dayOf;
-    app.innerHTML = (ds.solved ? giftCard(day) : questionCard(day, question)) +
-      (day === LAST_DAY ? finalBlock() : "") +
+    const isFinalDay = day === LAST_DAY;
+    const showMinimalFinal = minimalFinalGift && isFinalDay && ds.solved;
+    const card = ds.solved ? giftCard(day, showMinimalFinal) : questionCard(day, question);
+    const screen = showMinimalFinal
+      ? `<div class="final-gift">${card}</div>`
+      : card + (isFinalDay ? finalBlock() : "");
+    app.innerHTML = screen +
       (catchUp || back ? `<nav class="advent-nav" aria-label="Дни календаря">${catchUp}${back}</nav>` : "") +
       foundList();
 
