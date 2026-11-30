@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f24">
+<title>DAVID // ADVENT</title>
+
+<script>
+/* =====================================================================
+   НАСТРОЙКИ — меняйте только этот блок
+   ===================================================================== */
+
+// Где спрятан подарок. Строка 1 = 1 декабря, строка 24 = 24 декабря.
+// Пишите текст между кавычками. Кавычки и запятую в конце строки не удаляйте.
+const PLACES = [
+  "День 1: ...",
+  "День 2: ...",
+  "День 3: ...",
+  "День 4: ...",
+  "День 5: ...",
+  "День 6: ...",
+  "День 7: ...",
+  "День 8: ...",
+  "День 9: ...",
+  "День 10: ...",
+  "День 11: ...",
+  "День 12: ...",
+  "День 13: ...",
+  "День 14: ...",
+  "День 15: ...",
+  "День 16: ...",
+  "День 17: ...",
+  "День 18: ...",
+  "День 19: ...",
+  "День 20: ...",
+  "День 21: ...",
+  "День 22: ...",
+  "День 23: ...",
+  "День 24: ...",
+];
+
+// Картинка для поздравления 24 декабря: вставьте ссылку на картинку между кавычками.
+// Если оставить пустым, будет нарисованная ёлка.
+const FINAL_IMAGE = "";
+
+// Текст поздравления 24 декабря (можно поменять).
+const FINAL_GREETING = `Давид, с Рождеством! 🎄🎸
+
+Сегодня финальный уровень! Ebbe und Flut, глаза, уши, атлас и единицы измерения — всё по силам.
+
+Включай любимый рок погромче, отдыхай и заряжайся на 2027-й. Ты — легенда! 🤘`;
+
+/* ===================================================================== */
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:var(--ink);background:#0a0f24;overflow-x:hidden;min-height:100vh;min-height:100dvh}
+.wrap{position:relative;z-index:2;max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 40px)}
+header{text-align:center;margin-bottom:18px}
+.title{font-family:'Courier New',ui-monospace,monospace;font-size:2.3rem;line-height:1.1}
+.deco{font-size:1.4rem;margin-top:6px;letter-spacing:.2em}
+.sub{margin-top:6px;font-size:.95rem;opacity:.85}
+.card{background:var(--card);border:var(--card-border);border-radius:var(--radius);padding:20px 18px;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.daytag{display:inline-block;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:var(--tag-bg);color:var(--tag-ink);margin-bottom:12px;font-weight:700}
+.q{font-size:1.15rem;font-weight:700;line-height:1.35}
+.hint{margin-top:8px;font-size:.92rem;font-style:italic;opacity:.75;line-height:1.35}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;font:inherit;font-size:1rem;line-height:1.3;color:var(--ink);background:var(--opt-bg);border:var(--opt-border);border-radius:var(--radius-sm);padding:13px 14px;cursor:pointer;transition:transform .12s,background .2s,border-color .2s}
+.opt:active{transform:scale(.98)}
+.opt .l{flex:0 0 auto;font-weight:800;color:var(--accent);min-width:1.3em}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok-ink)}
+.opt.right .l{color:var(--ok-ink)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad-ink);animation:shake .35s}
+.opt.wrong .l{color:var(--bad-ink)}
+.opt[disabled]{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{margin-top:16px;font-weight:700;text-align:center;line-height:1.4}
+.msg strong{color:var(--ok-ink)}
+.btn{display:block;width:100%;margin-top:14px;font:inherit;font-weight:800;font-size:1.05rem;padding:14px;border:none;border-radius:var(--radius-sm);background:var(--btn-bg);color:var(--btn-ink);box-shadow:var(--btn-shadow);cursor:pointer}
+.btn:active{transform:scale(.98)}
+.gift{text-align:center}
+.gift .big{font-size:3.4rem;line-height:1;margin-bottom:8px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(0) rotate(-20deg)}100%{transform:scale(1)}}
+.gift h2{font-family:'Courier New',ui-monospace,monospace;font-size:1.7rem;margin-bottom:10px}
+.place{font-size:1.2rem;font-weight:800;padding:16px;border-radius:var(--radius-sm);background:var(--place-bg);color:var(--place-ink);border:var(--place-border);margin:6px 0 12px;line-height:1.35;white-space:pre-line}
+.small{font-size:.9rem;opacity:.8}
+.q,.opt,.place{overflow-wrap:anywhere}
+.advent-nav .btn{background:transparent;color:inherit;border:1px solid currentColor;box-shadow:none}
+.storage-warning{margin-top:14px;text-align:center}
+.final{margin-top:18px;text-align:center}
+.final img{width:100%;border-radius:var(--radius-sm);margin:6px 0 12px;display:block}
+.final .art{font-size:5rem;line-height:1.1;margin:6px 0 10px}
+.final h2{font-family:'Courier New',ui-monospace,monospace;font-size:2rem;margin-bottom:10px}
+.final p{line-height:1.5;white-space:pre-line}
+details.found{margin-top:18px}
+details.found summary{cursor:pointer;font-weight:700;text-align:center;opacity:.85;list-style:none}
+details.found summary::-webkit-details-marker{display:none}
+details.found ol{margin-top:10px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+details.found li{background:var(--opt-bg);border:var(--opt-border);border-radius:var(--radius-sm);padding:9px 12px;font-size:.92rem}
+.testbar{margin-top:22px;padding:12px;border:2px dashed var(--accent);border-radius:12px;font-size:.85rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.testbar select,.testbar button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #999}
+/* снег и блёстки */
+body::before{content:"";position:fixed;inset:0;background:var(--bg);z-index:0}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.flake{position:absolute;top:-10%;color:var(--flake);animation:fall linear infinite;user-select:none}
+@keyframes fall{to{transform:translateY(115vh) translateX(var(--drift))}}
+.burst{position:fixed;left:50%;top:45%;pointer-events:none;z-index:5;font-size:1.6rem;animation:burst 1.3s ease-out forwards}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2) rotate(var(--r));opacity:0}}
+
+:root{--bg:radial-gradient(circle at 50% -10%,#1d2b5c 0%,#0a0f24 45%,#03040a 100%);--ink:#e8f1ff;--accent:#39ff14;--accent2:#ff2d55;--dot:#26355a;--card:rgba(10,16,36,.85);--card-border:2px solid #39ff14;--radius:8px;--radius-sm:6px;--shadow:0 0 24px rgba(57,255,20,.22);--tag-bg:#ff2d55;--tag-ink:#fff;--opt-bg:#0f1830;--opt-border:2px solid #2a3a63;--ok:#39ff14;--ok-bg:#0f3a12;--ok-ink:#c4ffb8;--bad:#ff2d55;--bad-bg:#3a0a14;--bad-ink:#ffb3c1;--btn-bg:#39ff14;--btn-ink:#03140a;--btn-shadow:0 0 18px rgba(57,255,20,.55);--place-bg:#03140a;--place-ink:#39ff14;--place-border:2px solid #39ff14;--flake:#cfe3ff}
+.title{font-weight:900;letter-spacing:.05em;font-size:2rem;color:#fff;text-shadow:2px 0 #ff2d55,-2px 0 #00e5ff,0 0 18px rgba(57,255,20,.6);animation:glitch 3.5s infinite}
+@keyframes glitch{0%,90%,100%{transform:none}92%{transform:translate(2px,-1px) skewX(-6deg)}95%{transform:translate(-2px,1px)}}
+.daytag,.place,.sub{font-family:'Courier New',ui-monospace,monospace}
+.sub{color:#39ff14;font-weight:700;letter-spacing:.1em}
+.opt.right{box-shadow:0 0 14px rgba(57,255,20,.5)}
+.opt.wrong{box-shadow:0 0 14px rgba(255,45,85,.5)}
+.place{text-shadow:0 0 6px rgba(57,255,20,.6)}
+.gift h2,.final h2{color:#39ff14;text-shadow:0 0 10px rgba(57,255,20,.6);font-size:1.5rem}
+
+@media (prefers-reduced-motion:reduce){.flake,.burst,.gift .big,.title,.opt.wrong{animation:none}}
+</style>
+</head>
+<body>
+<main class="wrap" id="phone-notice" hidden>
+  <div class="card gift">
+    <div class="big" aria-hidden="true">📱</div>
+    <h2>Открой на телефоне</h2>
+    <p>Адвент-календарь можно пройти в браузере телефона.</p>
+  </div>
+</main>
+<div class="sky" id="sky" aria-hidden="true" hidden></div>
+<div class="wrap" id="calendar" hidden>
+  <header>
+    
+    <div class="title">DAVID<br>// ADVENT QUEST</div>
+    <div class="deco">🎄⚡🎮🎸</div>
+    <div class="sub" id="sub"></div>
+  </header>
+  <main id="app"></main>
+  <p class="small storage-warning" id="storage-warning" role="status" hidden>Не удалось восстановить или сохранить весь прогресс в этом браузере.</p>
+  <div id="test"></div>
+</div>
+<script src="../advent.js"></script>
+<script>
+const QUESTIONS = [{"q": "Aus wie vielen großen Teilen (Kapiteln) besteht unser Atlas „Heimat und Welt“?", "o": ["5", "8", "10", "12", "15"], "a": 2}, {"q": "Wo findest du im Atlas Flagge, Einwohnerzahl und Fläche aller Staaten?", "o": ["im Inhaltsverzeichnis", "in der Kartenlegende", "im Register", "im Staatenregister auf der letzten Seite", "im Vorwort", "auf der Klimakarte"], "a": 3}, {"q": "Im Register steht: „Cottbus 24 C3“. Was bedeutet „C3“?", "o": ["das Planquadrat, in dem Cottbus auf der Karte liegt", "die Seitenzahl", "der Maßstab der Karte", "die Höhe über dem Meer", "die Einwohnerzahl in Tausend"], "a": 0}, {"q": "Welche Himmelsrichtung liegt genau zwischen Norden und Osten?", "o": ["Südwesten", "Nordwesten", "Südosten", "Nordosten", "Westen"], "a": 3}, {"q": "Welche Himmelsrichtung ist das Gegenteil von Südwesten?", "o": ["Nordosten", "Nordwesten", "Südosten", "Norden", "Osten"], "a": 0}, {"q": "Welches ist das nördlichste Bundesland Deutschlands?", "o": ["Bayern", "Niedersachsen", "Mecklenburg-Vorpommern", "Brandenburg", "Schleswig-Holstein", "Hamburg"], "a": 4}, {"q": "Welches ist das südlichste Bundesland Deutschlands?", "o": ["Baden-Württemberg", "Bayern", "Saarland", "Hessen", "Thüringen"], "a": 1}, {"q": "Welches Land ist KEIN Nachbarland von Deutschland?", "o": ["Polen", "Frankreich", "Italien", "Dänemark", "Österreich", "Tschechien"], "a": 2}, {"q": "Welches Nachbarland liegt nördlich von Deutschland?", "o": ["Dänemark", "Polen", "die Schweiz", "Belgien", "die Niederlande"], "a": 0}, {"q": "Welches Land grenzt im Osten an Brandenburg?", "o": ["Tschechien", "Österreich", "Polen", "die Niederlande", "Dänemark"], "a": 2}, {"q": "Welche Karte zeigt, wie viele Menschen auf einem Quadratkilometer wohnen?", "o": ["Klimakarte", "Wirtschaftskarte", "Bodenkarte", "Karte der Bevölkerungsdichte", "physische Karte"], "a": 3}, {"q": "Welche Karte zeigt Temperaturen und Niederschläge?", "o": ["Bodenkarte", "Klimakarte", "Wirtschaftskarte", "politische Karte", "Karte der Bevölkerungsdichte"], "a": 1}, {"q": "Woran erkennst du auf der Atlaskarte, dass eine Stadt viele Einwohner hat?", "o": ["an der blauen Farbe", "gar nicht, alle Orte sehen gleich aus", "an einer gestrichelten Linie", "an einem Flugzeug-Symbol", "an einem größeren Ortszeichen und größerer Schrift"], "a": 4}, {"q": "Was bedeutet ein kleines Flugzeug-Symbol auf der Karte?", "o": ["Bahnhof", "Autobahn", "Kirche", "Staatsgrenze", "Hafen", "Flughafen"], "a": 5}, {"q": "Wie viel der Erdoberfläche ist ungefähr mit Wasser bedeckt?", "o": ["etwa 50 %", "etwa 30 %", "etwa 90 %", "etwa 71 %", "etwa 10 %"], "a": 3}, {"q": "Warum nennt man die Erde den „blauen Planeten“?", "o": ["weil der Himmel blau ist", "weil der größte Teil der Oberfläche mit Wasser bedeckt ist", "weil es auf der Erde sehr kalt ist", "weil die Erde aus blauem Gestein besteht", "weil sie neben dem Mond liegt"], "a": 1}, {"q": "Wie viele Ozeane gibt es?", "o": ["3", "4", "7", "10", "5"], "a": 4}, {"q": "Was davon ist KEIN Ozean?", "o": ["Pazifischer Ozean", "Atlantischer Ozean", "Indischer Ozean", "Mittelmeer", "Arktischer Ozean (Nordpolarmeer)", "Südlicher Ozean"], "a": 3}, {"q": "Was davon ist KEIN Kontinent?", "o": ["Afrika", "Antarktika", "Grönland", "Australien", "Südamerika"], "a": 2}, {"q": "Wie heißt der längste Fluss Europas?", "o": ["Wolga", "Donau", "Rhein", "Elbe", "Oder", "Spree"], "a": 0}, {"q": "Wie heißt der längste Fluss Südamerikas?", "o": ["Nil", "Amazonas", "Mississippi", "Darling", "Jangtsekiang"], "a": 1}, {"q": "Auf welchem Kontinent fließt der Jangtsekiang?", "o": ["Afrika", "Europa", "Australien", "Nordamerika", "Asien"], "a": 4}, {"q": "Auf welchem Kontinent fließt der Mississippi-Missouri?", "o": ["Südamerika", "Afrika", "Nordamerika", "Asien", "Europa"], "a": 2}, {"q": "Welcher ist der größte See der Erde?", "o": ["Viktoriasee", "Oberer See", "Bodensee", "Kaspisches Meer", "Müritz"], "a": 3}, {"q": "Auf welchem Kontinent liegt der Viktoriasee?", "o": ["Afrika", "Asien", "Nordamerika", "Australien", "Südamerika"], "a": 0}, {"q": "Welches Wasser können wir Menschen trinken?", "o": ["Meerwasser", "Salzwasser aus dem Ozean", "sauberes Süßwasser", "Wasser aus dem Watt", "Wasser aus der Nordsee"], "a": 2}, {"q": "Wie nennt man den regelmäßigen Wechsel von Ebbe und Flut?", "o": ["Brandung", "Strömung", "Sturmflut", "Monsun", "Gezeiten (Tiden)"], "a": 4}, {"q": "Was verursacht vor allem Ebbe und Flut?", "o": ["der Wind", "die Anziehungskraft des Mondes", "der Regen", "die großen Schiffe", "die Flüsse, die in die Nordsee münden"], "a": 1}, {"q": "Wie nennt man den höchsten Wasserstand bei Flut?", "o": ["Niedrigwasser", "Tidenhub", "Hochwasser", "Watt", "Priel"], "a": 2}, {"q": "Wie nennt man den niedrigsten Wasserstand bei Ebbe?", "o": ["Niedrigwasser", "Hochwasser", "Sturmflut", "Flutberg", "Deich"], "a": 0}, {"q": "Was ist der Tidenhub?", "o": ["die Zeit zwischen zwei Fluten", "die Geschwindigkeit der Wellen", "die Höhe eines Deichs", "der Höhenunterschied zwischen Hochwasser und Niedrigwasser", "die Breite des Watts"], "a": 3}, {"q": "Wie lange dauert es ungefähr von Hochwasser bis zum nächsten Niedrigwasser?", "o": ["1 Stunde", "3 Stunden", "6 Stunden", "12 Stunden", "24 Stunden", "eine Woche"], "a": 2}, {"q": "Wie oft gibt es an der Nordsee ungefähr Hochwasser an einem Tag?", "o": ["einmal", "viermal", "nie", "jede Stunde", "zweimal"], "a": 4}, {"q": "Was ist das Watt?", "o": ["eine Insel in der Nordsee", "ein Fischerboot", "ein hoher Deich", "ein Leuchtturm", "ein Sandstrand mit Strandkörben", "der Meeresboden, der bei Ebbe trocken fällt"], "a": 5}, {"q": "Was ist ein Flutberg?", "o": ["Wasser, das vom Mond angezogen und aufgetürmt wird", "eine hohe Düne", "ein Deich", "eine Sandbank", "ein Berg auf einer Insel"], "a": 0}, {"q": "Welche Gefahr gibt es bei einer Wattwanderung?", "o": ["Haie im Schlick", "Vulkane", "Lawinen", "Man kann von der zurückkommenden Flut überrascht werden.", "Glatteis"], "a": 3}, {"q": "Wie entsteht eine Sturmflut?", "o": ["durch starken Regen im Gebirge", "Flut und starker Sturm drücken das Wasser gegen die Küste.", "durch ein Erdbeben in Bayern", "durch schmelzenden Schnee in den Alpen", "durch besonders niedriges Wasser bei Ebbe"], "a": 1}, {"q": "Warum müssen die Deiche an der Nordsee erhöht werden?", "o": ["damit man von oben weiter sehen kann", "weil Schafe darauf leben", "weil der Meeresspiegel durch schmelzendes Eis steigt", "weil die Nordsee austrocknet", "weil es immer weniger Stürme gibt"], "a": 2}, {"q": "Wie heißt der Ort, an dem ein Fluss entspringt?", "o": ["Mündung", "Quelle", "Unterlauf", "Mittellauf", "Meer"], "a": 1}, {"q": "Welche Reihenfolge der Flussabschnitte ist richtig?", "o": ["Mündung – Unterlauf – Mittellauf – Oberlauf – Quelle", "Quelle – Mittellauf – Oberlauf – Unterlauf – Mündung", "Oberlauf – Quelle – Mittellauf – Mündung – Unterlauf", "Quelle – Oberlauf – Mittellauf – Unterlauf – Mündung", "Quelle – Unterlauf – Mittellauf – Oberlauf – Mündung"], "a": 3}, {"q": "Was bedeutet Erosion?", "o": ["Das Wasser trägt Boden und Gestein ab.", "Das Wasser lagert Sand ab.", "Das Wasser gefriert.", "Das Wasser verdunstet.", "Menschen bauen einen Damm."], "a": 0}, {"q": "Was bedeutet Akkumulation?", "o": ["Abtragen von Gestein", "Verdunsten von Wasser", "Schmelzen von Eis", "Gefrieren des Flusses", "Ablagern von Sand, Kies und Schlamm"], "a": 4}, {"q": "Wo trägt ein Fluss am meisten Gestein ab?", "o": ["an der Mündung", "im Unterlauf", "in einem See", "im flachen Watt", "an der Innenseite einer Flussbiegung", "im Oberlauf mit starkem Gefälle"], "a": 5}, {"q": "Was passiert an der Innenseite einer Flussbiegung?", "o": ["Das Wasser fließt schnell und trägt viel ab.", "Das Wasser fließt langsam und lagert Sand ab.", "Der Fluss trocknet dort aus.", "Es entsteht ein Wasserfall.", "Dort ist die Quelle des Flusses."], "a": 1}, {"q": "An welchem Fluss entstand die Hochkultur der alten Ägypter?", "o": ["Amazonas", "Wolga", "Donau", "Jangtsekiang", "Nil"], "a": 4}, {"q": "Was ist ein Merkmal einer Hochkultur?", "o": ["Die Menschen leben nur als Jäger und Sammler.", "Es gibt keine Städte.", "Es gibt eine eigene Schrift.", "Es gibt keinen Herrscher.", "Jeder macht alles selbst, niemand hat einen Beruf."], "a": 2}, {"q": "Wie heißt die Bilderschrift der alten Ägypter?", "o": ["Runen", "Keilschrift", "Morsezeichen", "Hieroglyphen", "lateinische Buchstaben", "Emojis"], "a": 3}, {"q": "Woraus wurde Papyrus hergestellt?", "o": ["aus Tierhaut", "aus einer Schilfpflanze, die am Nil wächst", "aus Ton", "aus Stein", "aus Baumrinde aus Europa"], "a": 1}, {"q": "Was gehörte zum Werkzeug eines ägyptischen Schreibers?", "o": ["eine Palette mit Tinte", "ein Füller", "ein Kugelschreiber", "ein Bleistift mit Radiergummi", "eine Schreibmaschine"], "a": 0}, {"q": "Warum war der Beruf des Schreibers im alten Ägypten beliebt?", "o": ["Schreiber mussten jeden Tag auf dem Feld arbeiten.", "Schreiber waren Sklaven.", "Schreiber mussten Steine für die Pyramiden schleppen.", "Schreiber durften nie lesen.", "Schreiber mussten immer in den Krieg ziehen.", "Schreiber waren angesehen und mussten nicht schwer körperlich arbeiten."], "a": 5}, {"q": "Welches Formelzeichen hat die Masse?", "o": ["t", "V", "m", "s", "T"], "a": 2}, {"q": "In welcher Einheit misst man die Masse?", "o": ["Meter", "Liter", "Sekunde", "Kilogramm", "Grad Celsius"], "a": 3}, {"q": "Mit welchem Messgerät misst man die Zeit?", "o": ["Stoppuhr", "Waage", "Thermometer", "Messzylinder", "Lineal"], "a": 0}, {"q": "Welches Formelzeichen hat das Volumen?", "o": ["m", "v (kleines v)", "t", "h", "V (großes V)"], "a": 4}, {"q": "Womit misst man die Temperatur?", "o": ["Tachometer", "Thermometer", "Waage", "Maßband", "Stoppuhr"], "a": 1}, {"q": "Welches Formelzeichen hat die Zeit?", "o": ["T (großes T)", "z", "s", "t (kleines t)", "Z"], "a": 3}, {"q": "In welcher Einheit gibt man oft die Geschwindigkeit an?", "o": ["kg", "°C", "l", "cm³", "s", "km/h"], "a": 5}, {"q": "Welches Formelzeichen hat die Dichte?", "o": ["d", "D", "ρ (Rho)", "p", "V"], "a": 2}, {"q": "Wie viele Meter sind 3 km?", "o": ["3 000 m", "300 m", "30 m", "30 000 m", "0,003 m"], "a": 0}, {"q": "Wie viele Gramm sind 2 kg?", "o": ["20 g", "200 g", "20 000 g", "2 000 g", "0,2 g"], "a": 3}, {"q": "Wie viele Kilogramm sind 500 g?", "o": ["5 kg", "50 kg", "0,05 kg", "5 000 kg", "0,5 kg"], "a": 4}, {"q": "Wie viele Milliliter sind 1 Liter?", "o": ["10 ml", "100 ml", "1 000 ml", "10 000 ml", "1 ml"], "a": 2}, {"q": "Wie viel ist 1 ml in cm³?", "o": ["10 cm³", "1 cm³", "100 cm³", "1 000 cm³", "0,1 cm³"], "a": 1}, {"q": "Wie viele Liter sind 250 ml?", "o": ["25 l", "2,5 l", "0,025 l", "0,25 l", "250 l"], "a": 3}, {"q": "Wie liest du einen Messzylinder richtig ab?", "o": ["schräg von oben", "mit den Augen auf Höhe der Flüssigkeit, am unteren Rand der Wölbung", "von unten durch den Boden", "am oberen Rand des Glases", "mit geschlossenen Augen"], "a": 1}, {"q": "Wie viele Meter sind 1,5 km?", "o": ["15 m", "150 m", "15 000 m", "1 050 m", "1 500 m"], "a": 4}, {"q": "Wie viele Sinne haben wir Menschen (so wie im Unterricht gelernt)?", "o": ["5", "3", "4", "7", "10"], "a": 0}, {"q": "Mit welchem Sinnesorgan schmecken wir?", "o": ["Nase", "Haut", "Ohr", "Zunge", "Auge"], "a": 3}, {"q": "Welche Aufgabe haben die Wimpern?", "o": ["Sie helfen beim Hören.", "Sie schützen das Auge vor Staub und Schmutz.", "Sie sehen Farben.", "Sie bündeln das Licht.", "Sie leiten Signale zum Gehirn."], "a": 1}, {"q": "Wie sieht das Bild auf der Netzhaut aus?", "o": ["aufrecht und vergrößert", "genauso groß wie in Wirklichkeit", "nur am Rand sichtbar", "unsichtbar", "verkleinert und auf dem Kopf stehend"], "a": 4}, {"q": "Wie heißt der farbige Ring im Auge?", "o": ["Pupille", "Netzhaut", "Iris (Regenbogenhaut)", "Linse", "Hornhaut"], "a": 2}, {"q": "Was passiert mit der Pupille, wenn es sehr hell ist?", "o": ["Sie wird kleiner.", "Sie wird größer.", "Sie bleibt immer gleich.", "Sie wird rot.", "Sie verschwindet."], "a": 0}, {"q": "Welcher Teil des Auges bündelt das Licht und stellt das Bild scharf?", "o": ["Glaskörper", "Sehnerv", "Iris", "Linse", "Netzhaut", "Wimpern"], "a": 3}, {"q": "Welcher Muskel verändert die Form der Linse?", "o": ["äußerer Augenmuskel", "Bizeps", "Herzmuskel", "Zungenmuskel", "Lidmuskel", "Ziliarmuskel"], "a": 5}, {"q": "Wie heißt es, wenn sich die Linse an nahe und ferne Gegenstände anpasst?", "o": ["Erosion", "Akkumulation", "Akkommodation", "Reflexion", "Gezeiten"], "a": 2}, {"q": "Wie heißt die durchsichtige, gallertartige Masse im Inneren des Auges?", "o": ["Hornhaut", "Netzhaut", "Pupille", "Tränendrüse", "Glaskörper"], "a": 4}, {"q": "Wie heißt die durchsichtige Schutzschicht ganz vorne am Auge?", "o": ["Netzhaut", "Hornhaut", "Iris", "Glaskörper", "Augenlid"], "a": 1}, {"q": "Wo liegen die lichtempfindlichen Sinneszellen?", "o": ["in der Hornhaut", "in der Linse", "in der Iris", "in der Netzhaut", "im Glaskörper"], "a": 3}, {"q": "Welche Sinneszellen sind für das Farbensehen zuständig?", "o": ["Stäbchen", "Tastkörperchen", "Zapfen", "Haarzellen im Ohr", "Geschmacksknospen"], "a": 2}, {"q": "Wofür sind die Stäbchen zuständig?", "o": ["für das Hell-Dunkel-Sehen (Schwarz-Weiß)", "für das Farbensehen", "für das Hören", "für das Schmecken", "für das Gleichgewicht"], "a": 0}, {"q": "Warum sieht man am blinden Fleck nichts?", "o": ["Dort ist die Linse kaputt.", "Dort kommt zu viel Licht an.", "Dort liegen besonders viele Zapfen.", "Dort liegt die Pupille.", "Dort verlässt der Sehnerv das Auge, es gibt keine Sinneszellen."], "a": 4}, {"q": "Welchen Weg nimmt das Licht beim Sehen?", "o": ["Licht – Netzhaut – Linse – Pupille – Gehirn", "Licht – Sehnerv – Linse – Netzhaut – Gehirn", "Licht – Gehirn – Sehnerv – Netzhaut – Linse", "Licht – Hornhaut – Pupille – Linse – Glaskörper – Netzhaut – Sehnerv – Gehirn", "Licht – Linse – Hornhaut – Netzhaut – Pupille – Gehirn"], "a": 3}, {"q": "Wie heißt der äußere, sichtbare Teil des Ohrs?", "o": ["Trommelfell", "Ohrmuschel", "Hörschnecke", "Amboss", "Paukenhöhle"], "a": 1}, {"q": "Was trennt den äußeren Gehörgang vom Mittelohr?", "o": ["Hörnerv", "Steigbügel", "Ohrmuschel", "Bogengänge", "Trommelfell"], "a": 4}, {"q": "Wie heißen die drei Gehörknöchelchen?", "o": ["Hammer, Amboss, Steigbügel", "Hammer, Säge, Zange", "Elle, Speiche, Hammer", "Amboss, Sattel, Schraube", "Löffel, Gabel, Messer"], "a": 0}, {"q": "Wo liegen die Gehörknöchelchen?", "o": ["im Außenohr", "im Innenohr", "im Mittelohr (Paukenhöhle)", "im Gehirn", "in der Ohrmuschel"], "a": 2}, {"q": "Wie heißt der schneckenförmige Teil im Innenohr, mit dem wir hören?", "o": ["Bogengänge", "Paukenhöhle", "Gehörgang", "Hörschnecke", "Trommelfell", "Ohrläppchen"], "a": 3}, {"q": "Welcher Teil des Ohrs ist für das Gleichgewicht zuständig?", "o": ["Hörschnecke", "Ohrmuschel", "Hammer", "Trommelfell", "Gehörgang", "Bogengänge"], "a": 5}, {"q": "Wie gelangt die Information vom Ohr zum Gehirn?", "o": ["über den Hörnerv", "über den Sehnerv", "mit dem Blut", "durch den Gehörgang", "durch den Tränenkanal"], "a": 0}, {"q": "Welchen Weg nimmt der Schall im Ohr?", "o": ["Ohrmuschel – Hörschnecke – Trommelfell – Gehirn – Hörnerv", "Trommelfell – Ohrmuschel – Hörnerv – Gehörknöchelchen – Gehirn", "Gehirn – Hörnerv – Hörschnecke – Trommelfell – Ohrmuschel", "Ohrmuschel – Gehörknöchelchen – Gehörgang – Hörnerv – Trommelfell – Gehirn", "Ohrmuschel – Gehörgang – Trommelfell – Gehörknöchelchen – Hörschnecke – Hörnerv – Gehirn"], "a": 4}, {"q": "Grieß auf einer gespannten Folie hüpft, wenn eine Stimmgabel klingt. Was zeigt dieser Versuch?", "o": ["Grieß kann hören.", "Schall ist warm.", "Licht bewegt den Grieß.", "Schall ist eine Schwingung, die Dinge bewegen kann.", "Die Folie ist magnetisch."], "a": 3}, {"q": "Warum hören wir, aus welcher Richtung ein Geräusch kommt?", "o": ["weil wir dabei die Augen benutzen", "weil wir zwei Ohren haben und der Schall bei einem Ohr früher ankommt", "weil sich die Ohrmuschel dreht", "weil die Bogengänge die Richtung zeigen", "weil wir nur ein Ohr zum Hören brauchen"], "a": 1}, {"q": "Welches ist unser größtes Sinnesorgan?", "o": ["Auge", "Ohr", "Nase", "Zunge", "Haut"], "a": 4}, {"q": "Was kann die Haut NICHT wahrnehmen?", "o": ["Druck und Berührung", "Schmerz", "Farben", "Wärme", "Kälte"], "a": 2}, {"q": "Aus wie vielen Schichten besteht die Haut?", "o": ["1", "3", "2", "5", "10"], "a": 1}, {"q": "Welche Reihenfolge der Hautschichten stimmt von außen nach innen?", "o": ["Unterhaut – Lederhaut – Oberhaut", "Lederhaut – Oberhaut – Unterhaut", "Oberhaut – Unterhaut – Lederhaut", "Oberhaut – Lederhaut – Unterhaut", "Unterhaut – Oberhaut – Lederhaut"], "a": 3}, {"q": "Wie heißt die äußerste Schicht der Haut?", "o": ["Oberhaut", "Lederhaut", "Unterhaut", "Netzhaut", "Trommelfell"], "a": 0}, {"q": "Welche Hautschicht speichert Fett und schützt vor Kälte?", "o": ["Oberhaut", "Lederhaut", "Netzhaut", "Hornhaut des Auges", "Trommelfell", "Unterhaut"], "a": 5}, {"q": "Versuch „Eins oder zwei?“: Wo spürt man zwei Spitzen am besten als zwei getrennte Punkte?", "o": ["am Rücken", "am Oberarm", "an der Fingerspitze", "am Oberschenkel", "an der Wade"], "a": 2}, {"q": "Warum spürt man an der Fingerspitze so genau?", "o": ["weil die Haut dort dicker ist", "weil es dort weniger Nerven gibt", "weil dort mehr Haare wachsen", "weil die Haut dort wärmer ist", "weil dort besonders viele Tastkörperchen dicht beieinander liegen"], "a": 4}];
+const KID = "david";
+const SNOW = ["❄", "·", "❅", "*", "❄"];
+const BURST = ["⚡", "🎮", "🎸", "⭐", "🎄", "🤘"];
+const TEXT = {"dayOf": "LEVEL {d} / 24", "tag": "Квест дня · {d}.12", "right": "ВЕРНО! +1 подарок 🎮", "wrong": "Мимо! Вот правильный ответ ⚡", "next": "Следующий вопрос ▶", "giftTitle": "Лут спрятан здесь:", "giftEmoji": "🎁", "tomorrow": "Новый уровень откроется завтра ⚡", "found": "Собранный лут", "waitEmoji": "🎮", "waitTitle": "Скоро старт", "waitText": "Первый уровень откроется 1 декабря. Осталось дней: {n}", "finalArt": "🎄🎸", "finalTitle": "FROHE WEIHNACHTEN, DAVID!"};
+
+startAdvent({
+  kid: KID, questions: QUESTIONS, places: PLACES, finalImage: FINAL_IMAGE,
+  finalGreeting: FINAL_GREETING, snowSymbols: SNOW, burstSymbols: BURST, text: TEXT
+});
+</script>
+</body>
+</html>
